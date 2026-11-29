@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import org.maplibre.android.MapLibre
+import org.maplibre.android.offline.OfflineManager
 import org.maplibre.android.annotations.Marker
 import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.annotations.IconFactory
@@ -182,6 +183,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
+        // Keep a bounded on-device ambient cache of tiles the driver actually views.
+        // This avoids repeat downloads without speculative city-wide prefetching.
+        runCatching {
+            OfflineManager.getInstance(this).setMaximumAmbientCacheSize(
+                50L * 1024L * 1024L,
+                object : OfflineManager.FileSourceCallback {
+                    override fun onSuccess() = Unit
+                    override fun onError(message: String) {
+                        android.util.Log.w("HamedMapCache", "Could not configure map cache: $message")
+                    }
+                }
+            )
+        }.onFailure { error ->
+            android.util.Log.w("HamedMapCache", "Offline cache setup unavailable", error)
+        }
         sharedDestination = parseSharedDestination(intent)
         setContent { HamedApp(sharedDestination) }
     }
