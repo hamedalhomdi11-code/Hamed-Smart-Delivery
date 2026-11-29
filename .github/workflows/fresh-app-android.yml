@@ -36,7 +36,7 @@ jobs:
         run: bash fresh-app/scripts/prepare_riyadh_database.sh "${{ runner.temp }}/riyadh-db" fresh-app/android/app
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.14"
       - name: Run domain tests and assemble debug APK
         working-directory: fresh-app/android
         run: gradle --no-daemon :domain:test :app:assembleDebug
