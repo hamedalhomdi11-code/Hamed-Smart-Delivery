@@ -1090,19 +1090,36 @@ private fun SmartMap(hasLocationPermission: Boolean, destination: DeliveryDestin
                     }
                 }
             }
-            try {
-                var requestedProvider = false
-                for (provider in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
-                    if (locationManager.allProviders.contains(provider) && locationManager.isProviderEnabled(provider)) {
-                        try {
-                            locationManager.requestLocationUpdates(provider, 1000L, 1f, listener, Looper.getMainLooper())
-                            requestedProvider = true
-                        } catch (_: SecurityException) {
-                            // Continue to NETWORK_PROVIDER if GPS_PROVIDER is not permitted.
-                        }
+            // The foreground LocationTrackingService is the single GPS owner.
+            // Do not subscribe to GPS providers again from the map: duplicate requests
+            // waste battery and can make location delivery inconsistent on low-end phones.
+            val locationReceiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    if (intent.action != LocationTrackingService.ACTION_LOCATION_UPDATE) return
+                    val latitude = intent.getDoubleExtra(LocationTrackingService.EXTRA_LATITUDE, Double.NaN)
+                    val longitude = intent.getDoubleExtra(LocationTrackingService.EXTRA_LONGITUDE, Double.NaN)
+                    if (!latitude.isFinite() || !longitude.isFinite()) return
+                    val hasAccuracy = intent.getBooleanExtra(LocationTrackingService.EXTRA_HAS_ACCURACY, false)
+                    val hasBearing = intent.getBooleanExtra(LocationTrackingService.EXTRA_HAS_BEARING, false)
+                    val fix = Location(intent.getStringExtra(LocationTrackingService.EXTRA_PROVIDER) ?: LocationManager.GPS_PROVIDER).apply {
+                        this.latitude = latitude
+                        this.longitude = longitude
+                        if (hasAccuracy) accuracy = intent.getFloatExtra(LocationTrackingService.EXTRA_ACCURACY, 0f)
+                        if (hasBearing) bearing = intent.getFloatExtra(LocationTrackingService.EXTRA_BEARING, 0f)
+                        time = intent.getLongExtra(LocationTrackingService.EXTRA_TIME, System.currentTimeMillis())
                     }
+                    listener.onLocationChanged(fix)
                 }
-                // Use the newest cached fix immediately, then keep receiving live GPS/network fixes.
+            }
+            ContextCompat.registerReceiver(
+                context,
+                locationReceiver,
+                IntentFilter(LocationTrackingService.ACTION_LOCATION_UPDATE),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            try {
+                // A recent cached fix gives the map an immediate starting point while
+                // the one foreground service continues to deliver live updates.
                 val cachedFix = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
                     .mapNotNull { provider -> runCatching { locationManager.getLastKnownLocation(provider) }.getOrNull() }
                     .maxByOrNull { it.time }
@@ -1110,11 +1127,10 @@ private fun SmartMap(hasLocationPermission: Boolean, destination: DeliveryDestin
                     it.time > 0L && System.currentTimeMillis() >= it.time &&
                         System.currentTimeMillis() - it.time <= 120_000L
                 }?.let { listener.onLocationChanged(it) }
-                if (!requestedProvider) routeStatus = "يرجى تفعيل خدمة الموقع GPS من إعدادات الهاتف"
             } catch (_: SecurityException) {
-                // Permission may be revoked while the map is open.
+                routeStatus = "تعذر قراءة آخر موقع محفوظ. بانتظار تحديث GPS."
             } catch (_: IllegalArgumentException) {
-                // No location provider is available on this device.
+                routeStatus = "يرجى تفعيل خدمة الموقع GPS من إعدادات الهاتف"
             }
             onDispose {
                 if (routeJob?.isActive == true) routeRequested = false
@@ -1127,7 +1143,7 @@ private fun SmartMap(hasLocationPermission: Boolean, destination: DeliveryDestin
                 restaurantMarkers.clear()
                 pharmacyMarkers.values.forEach { map.removeMarker(it) }
                 pharmacyMarkers.clear()
-                try { locationManager.removeUpdates(listener) } catch (_: Exception) { }
+                try { context.unregisterReceiver(locationReceiver) } catch (_: IllegalArgumentException) { }
                 userMarker?.let { map.removeMarker(it); userMarker = null }
             }
         }
