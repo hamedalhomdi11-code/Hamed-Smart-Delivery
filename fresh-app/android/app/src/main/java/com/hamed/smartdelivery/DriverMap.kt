@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -63,7 +64,18 @@ fun DriverMap(
         }
     }
 
-    AndroidView(factory = { mapView }, modifier = modifier)
+    AndroidView(
+        factory = { mapView },
+        modifier = modifier.pointerInteropFilter { event ->
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                mapView.parent?.requestDisallowInterceptTouchEvent(true)
+            } else if (event.actionMasked == android.view.MotionEvent.ACTION_UP ||
+                event.actionMasked == android.view.MotionEvent.ACTION_CANCEL) {
+                mapView.parent?.requestDisallowInterceptTouchEvent(false)
+            }
+            false
+        }
+    )
 
     LaunchedEffect(mapView) {
         mapView.getMapAsync { mapInstance ->
