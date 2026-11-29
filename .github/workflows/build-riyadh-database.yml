@@ -211,7 +211,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gzip -1 -c data/output/hamed_smart_delivery_riyadh.sqlite > data/output/hamed_smart_delivery_riyadh.sqlite.gz
-          sha256sum data/output/hamed_smart_delivery_riyadh.sqlite.gz > data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256
+          sha256sum data/output/hamed_smart_delivery_riyadh.sqlite.gz | awk '{print $1}' > data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256
           if ! gh release view riyadh-db-current >/dev/null 2>&1; then
             gh release create riyadh-db-current --title "Riyadh courier database" --notes "Generated from the Hamed Smart Delivery Riyadh database pipeline. Includes licensed source attribution and restaurant hotspot layers."
           fi
