@@ -3,72 +3,184 @@ package com.hamed.smartdelivery
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.hamed.smartdelivery.domain.PrimaryAction
 import com.hamed.smartdelivery.domain.WorkCommand
+import com.hamed.smartdelivery.domain.WorkMode
 import com.hamed.smartdelivery.domain.WorkReducer
 import com.hamed.smartdelivery.domain.WorkState
+
+private val Night = Color(0xFF07111F)
+private val Cyan = Color(0xFF52E5D2)
+private val Blue = Color(0xFF559BFF)
+private val Glass = Color(0xFF17283A).copy(alpha = 0.72f)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             var state by remember { mutableStateOf(WorkState()) }
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text("حامد سمارت دليفري", style = MaterialTheme.typography.headlineSmall)
+            MaterialTheme(colorScheme = darkColorScheme(
+                background = Night,
+                surface = Color(0xFF102033),
+                primary = Cyan,
+                secondary = Blue,
+                onBackground = Color(0xFFEAF4FF),
+                onSurface = Color(0xFFEAF4FF)
+            )) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Night) {
+                    DriverHome(
+                        state = state,
+                        onCommand = { command -> state = WorkReducer.reduce(state, command) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
+    val searching = state.mode == WorkMode.SEARCHING
+    val pulse by animateFloatAsState(if (searching) 1.04f else 1f, label = "mode-pulse")
+    val accent by animateColorAsState(if (searching) Cyan else Blue, label = "mode-color")
+    val actionLabel = when (state.primaryAction) {
+        PrimaryAction.START_SEARCH -> "البحث عن الطلبات"
+        PrimaryAction.ORDER_RECEIVED -> "وصلني طلب"
+        PrimaryAction.TASK_COMPLETE -> "انتهاء المهمة"
+    }
+    val command = when (state.primaryAction) {
+        PrimaryAction.START_SEARCH -> WorkCommand.StartSearch
+        PrimaryAction.ORDER_RECEIVED -> WorkCommand.OrderReceived
+        PrimaryAction.TASK_COMPLETE -> WorkCommand.TaskCompleted
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.linearGradient(listOf(Color(0xFF07111F), Color(0xFF102B40), Color(0xFF07111F))))
+            .padding(horizontal = 20.dp, vertical = 24.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("HAMED", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+                    Text("سمارت دليفري", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+                Surface(color = Glass, shape = RoundedCornerShape(50), modifier = Modifier.alpha(0.95f)) {
+                    Text(
+                        if (searching) "● يبحث الآن" else "● متوقف",
+                        color = accent,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Glass)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (searching) "وضع البحث نشط" else if (state.hasReceivedOrder) "تم استلام الطلب" else "جاهز للانطلاق",
+                        color = accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        when {
+                            searching -> "نجهّز لك البحث عن الطلبات ونعرض التجمعات القريبة بعد ربط الموقع."
+                            state.hasReceivedOrder -> "توقف البحث وتتبع الموقع. أكمل المهمة ثم ارجع للبحث."
+                            else -> "ابدأ البحث وقت ما تكون مستعداً. لن يعمل GPS في وضع التوقف."
+                        },
+                        color = Color(0xFFD5E2EF), fontSize = 14.sp, lineHeight = 21.sp
+                    )
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF0C1B2B).copy(alpha = 0.82f))
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("⌖", color = accent, fontSize = 52.sp, modifier = Modifier.scale(pulse))
+                        Text("منطقة الخريطة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            when {
-                                state.mode.name == "SEARCHING" -> "وضع البحث عن الطلبات"
-                                state.hasReceivedOrder -> "تم استلام الطلب — البحث متوقف"
-                                else -> "متوقف"
-                            },
-                            modifier = Modifier.padding(vertical = 24.dp)
+                            if (searching) "سيتم عرض موقعك والتجمعات بعد تفعيل GPS وربط الخريطة"
+                            else "الخريطة متوقفة حتى تبدأ البحث",
+                            color = Color(0xFF9FB3C8), fontSize = 12.sp
                         )
-                        Button(onClick = {
-                            val command = when (state.primaryAction) {
-                                com.hamed.smartdelivery.domain.PrimaryAction.START_SEARCH -> WorkCommand.StartSearch
-                                com.hamed.smartdelivery.domain.PrimaryAction.ORDER_RECEIVED -> WorkCommand.OrderReceived
-                                com.hamed.smartdelivery.domain.PrimaryAction.TASK_COMPLETE -> WorkCommand.TaskCompleted
-                            }
-                            state = WorkReducer.reduce(state, command)
-                        }) {
-                            Text(
-                                when (state.primaryAction) {
-                                    com.hamed.smartdelivery.domain.PrimaryAction.START_SEARCH -> "البحث عن الطلبات"
-                                    com.hamed.smartdelivery.domain.PrimaryAction.ORDER_RECEIVED -> "وصلني طلب"
-                                    com.hamed.smartdelivery.domain.PrimaryAction.TASK_COMPLETE -> "انتهاء المهمة"
-                                }
-                            )
-                        }
-                        if (state.shouldShowEndWork) {
-                            Button(
-                                modifier = Modifier.padding(top = 12.dp),
-                                onClick = { state = WorkReducer.reduce(state, WorkCommand.EndWork) }
-                            ) { Text("إنهاء العمل") }
-                        }
                     }
                 }
             }
+
+            Button(
+                onClick = { onCommand(command) },
+                modifier = Modifier.fillMaxWidth().height(62.dp).scale(pulse),
+                shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = accent.copy(alpha = 0.88f),
+                    contentColor = Color(0xFF061522)
+                )
+            ) {
+                Text(actionLabel, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+
+            if (state.shouldShowEndWork) {
+                Button(
+                    onClick = { onCommand(WorkCommand.EndWork) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White.copy(alpha = 0.10f),
+                        contentColor = Color.White
+                    )
+                ) { Text("إنهاء العمل", fontWeight = FontWeight.SemiBold) }
+            }
+            Spacer(Modifier.height(2.dp))
+            Text("قيادة أذكى • تركيز أعلى • طريق أوضح", color = Color(0xFF8197AD), fontSize = 11.sp)
         }
     }
 }
