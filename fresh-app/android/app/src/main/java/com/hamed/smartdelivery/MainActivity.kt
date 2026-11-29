@@ -30,6 +30,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +53,7 @@ import com.hamed.smartdelivery.domain.WorkMode
 import com.hamed.smartdelivery.domain.WorkReducer
 import com.hamed.smartdelivery.domain.WorkState
 import com.hamed.smartdelivery.location.LocationTrackingService
+import com.hamed.smartdelivery.database.RiyadhDatabase
 
 private val Night = Color(0xFF07111F)
 private val Cyan = Color(0xFF52E5D2)
@@ -86,6 +89,16 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
     val context = LocalContext.current
     val searching = state.mode == WorkMode.SEARCHING
     var permissionMessage by remember { mutableStateOf<String?>(null) }
+    var databaseStatus by remember { mutableStateOf("جارٍ التحقق من قاعدة الرياض الأصلية…") }
+
+    LaunchedEffect(Unit) {
+        databaseStatus = try {
+            val result = withContext(Dispatchers.IO) { RiyadhDatabase.verifyAndOpen(context) }
+            "قاعدة الرياض موثّقة • ${result.userTableCount} جدول"
+        } catch (error: Exception) {
+            "تعذّر التحقق من قاعدة الرياض: ${error.message ?: "خطأ غير معروف"}"
+        }
+    }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
@@ -151,6 +164,8 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                     )
                 }
             }
+
+            Text(databaseStatus, color = if (databaseStatus.startsWith("قاعدة الرياض موثّقة")) Cyan else Color(0xFFFFC078), fontSize = 11.sp)
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
