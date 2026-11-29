@@ -176,6 +176,12 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
 
     LaunchedEffect(searching) {
         val serviceIntent = Intent(context, LocationTrackingService::class.java)
+        if (!searching) {
+            currentCoordinates = null
+            currentBearing = null
+            nearbyClusters = emptyList()
+            clusterEngine = ClusterEngineState()
+        }
         if (searching) {
             ContextCompat.startForegroundService(context, serviceIntent)
         } else {
