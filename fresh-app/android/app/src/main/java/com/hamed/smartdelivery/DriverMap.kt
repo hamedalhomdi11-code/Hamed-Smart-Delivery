@@ -109,6 +109,10 @@ fun DriverMap(
         }
     }
 
+    LaunchedEffect(latitude, longitude) {
+        if (latitude == null || longitude == null) centeredOnDriver = false
+    }
+
     LaunchedEffect(map, styleReady, latitude, longitude, bearing) {
         val activeMap = map ?: return@LaunchedEffect
         if (!styleReady || latitude == null || longitude == null) return@LaunchedEffect
