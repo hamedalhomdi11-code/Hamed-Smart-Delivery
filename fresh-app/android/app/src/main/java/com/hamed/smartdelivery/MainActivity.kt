@@ -100,6 +100,7 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
     var databaseStatus by remember { mutableStateOf("جارٍ التحقق من قاعدة الرياض الأصلية…") }
     var clusterRepository by remember { mutableStateOf<RiyadhClusterRepository?>(null) }
     var currentCoordinates by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var currentBearing by remember { mutableStateOf<Float?>(null) }
     var nearbyClusters by remember { mutableStateOf<List<ClusterCandidate>>(emptyList()) }
     var clusterEngine by remember { mutableStateOf(ClusterEngineState()) }
     val locationScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -144,6 +145,9 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                     val lon = intent.getDoubleExtra(LocationTrackingService.EXTRA_LONGITUDE, Double.NaN)
                     if (!lat.isFinite() || !lon.isFinite()) return
                     currentCoordinates = lat to lon
+                    currentBearing = if (intent.getBooleanExtra(LocationTrackingService.EXTRA_HAS_BEARING, false)) {
+                        intent.getFloatExtra(LocationTrackingService.EXTRA_BEARING, 0f)
+                    } else null
                     locationScope.launch {
                         val candidates = withContext(Dispatchers.IO) {
                             runCatching { repository.nearest(lat, lon, 30) }.getOrDefault(emptyList())
@@ -247,30 +251,33 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF0C1B2B).copy(alpha = 0.82f))
             ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("⌖", color = accent, fontSize = 52.sp, modifier = Modifier.scale(pulse))
-                        Text("موقعك والتجمعات القريبة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        val coords = currentCoordinates
+                Box(Modifier.fillMaxSize()) {
+                    val coords = currentCoordinates
+                    DriverMap(
+                        latitude = coords?.first,
+                        longitude = coords?.second,
+                        bearing = currentBearing,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(10.dp)
+                            .background(Glass, RoundedCornerShape(14.dp))
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Text(
-                            if (!searching) "الخريطة والتحديثات متوقفة حتى تبدأ البحث"
-                            else if (coords == null) "بانتظار أول قراءة GPS دقيقة…"
-                            else "موقعك: %.5f ، %.5f".format(coords.first, coords.second),
-                            color = Color(0xFF9FB3C8), fontSize = 12.sp
+                            if (!searching) "الخريطة • وضع التوقف"
+                            else if (coords == null) "بانتظار إشارة GPS…"
+                            else "موقعك مثبت على الخريطة",
+                            color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold
                         )
-                        if (searching && nearbyClusters.isNotEmpty()) {
-                            nearbyClusters.take(4).forEachIndexed { index, cluster ->
-                                Text(
-                                    "${index + 1}. ${cluster.name} • ${cluster.placeCount} موقع • %.1f كم".format(
-                                        com.hamed.smartdelivery.domain.ClusterSelection.distanceMeters(
-                                            coords!!.first, coords.second, cluster.latitude, cluster.longitude
-                                        ) / 1000.0
-                                    ),
-                                    color = Color(0xFFD5E2EF), fontSize = 11.sp
-                                )
-                            }
-                        } else if (searching && coords != null) {
-                            Text("لا توجد تجمعات في النطاق الجغرافي القريب", color = Color(0xFFFFC078), fontSize = 11.sp)
+                        nearbyClusters.take(3).forEachIndexed { index, cluster ->
+                            Text(
+                                "${index + 1}. ${cluster.name} • ${cluster.placeCount} موقع",
+                                color = Color(0xFFD5E2EF), fontSize = 10.sp
+                            )
                         }
                     }
                 }
