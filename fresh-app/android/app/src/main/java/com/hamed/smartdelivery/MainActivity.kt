@@ -7,6 +7,8 @@ import android.content.IntentFilter
 import kotlinx.coroutines.launch
 import com.hamed.smartdelivery.database.RiyadhClusterRepository
 import com.hamed.smartdelivery.domain.ClusterCandidate
+import com.hamed.smartdelivery.domain.ClusterEngine
+import com.hamed.smartdelivery.domain.ClusterEngineState
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -99,6 +101,7 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
     var clusterRepository by remember { mutableStateOf<RiyadhClusterRepository?>(null) }
     var currentCoordinates by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var nearbyClusters by remember { mutableStateOf<List<ClusterCandidate>>(emptyList()) }
+    var clusterEngine by remember { mutableStateOf(ClusterEngineState()) }
     val locationScope = androidx.compose.runtime.rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
@@ -137,9 +140,13 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                     if (!lat.isFinite() || !lon.isFinite()) return
                     currentCoordinates = lat to lon
                     locationScope.launch {
-                        nearbyClusters = withContext(Dispatchers.IO) {
-                            runCatching { repository.nearest(lat, lon, 8) }.getOrDefault(emptyList())
+                        val candidates = withContext(Dispatchers.IO) {
+                            runCatching { repository.nearest(lat, lon, 30) }.getOrDefault(emptyList())
                         }
+                        nearbyClusters = candidates
+                        clusterEngine = ClusterEngine.updateLocation(
+                            clusterEngine, lat, lon, candidates, System.currentTimeMillis()
+                        )
                     }
                 }
             }
@@ -261,6 +268,48 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                             Text("لا توجد تجمعات في النطاق الجغرافي القريب", color = Color(0xFFFFC078), fontSize = 11.sp)
                         }
                     }
+                }
+            }
+
+            if (searching && currentCoordinates != null) {
+                val coordinates = currentCoordinates!!
+                val currentCluster = clusterEngine.current
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            clusterEngine = ClusterEngine.switchManually(
+                                clusterEngine, coordinates.first, coordinates.second,
+                                nearbyClusters, System.currentTimeMillis()
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B4560))
+                    ) { Text("تبديل التجمع") }
+                    Button(
+                        onClick = {
+                            clusterEngine = ClusterEngine.reset(
+                                coordinates.first, coordinates.second,
+                                nearbyClusters, System.currentTimeMillis()
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF254A52))
+                    ) { Text("تهيئة التجمعات") }
+                }
+                Text(
+                    currentCluster?.let { "التجمع المختار: ${it.name} • ${it.placeCount} موقع" }
+                        ?: "لا يوجد تجمع متاح قريب حالياً",
+                    color = Color(0xFFD5E2EF), fontSize = 12.sp
+                )
+                clusterEngine.visit?.let { visit ->
+                    val remaining = visit.remainingDwellMillis(System.currentTimeMillis()).coerceAtLeast(0L)
+                    Text(
+                        "وقت البقاء: %02d:%02d".format(remaining / 60_000, (remaining / 1_000) % 60),
+                        color = Cyan, fontSize = 12.sp
+                    )
                 }
             }
 
