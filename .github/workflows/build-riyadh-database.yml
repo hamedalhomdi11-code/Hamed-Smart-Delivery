@@ -6,7 +6,7 @@ on:
       - ".github/workflows/build-riyadh-database.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: write
 jobs:
   build:
@@ -205,3 +205,18 @@ jobs:
             data/output/restaurant_clusters.report.json
             data/output/cross_source_duplicate_audit.json
           retention-days: 30
+
+      - name: Publish compressed Riyadh database for Hamed AI Delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gzip -1 -c data/output/hamed_smart_delivery_riyadh.sqlite > data/output/hamed_smart_delivery_riyadh.sqlite.gz
+          sha256sum data/output/hamed_smart_delivery_riyadh.sqlite.gz > data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256
+          if ! gh release view riyadh-db-current >/dev/null 2>&1; then
+            gh release create riyadh-db-current --title "Riyadh courier database" --notes "Generated from the Hamed Smart Delivery Riyadh database pipeline. Includes licensed source attribution and restaurant hotspot layers."
+          fi
+          gh release upload riyadh-db-current \
+            data/output/hamed_smart_delivery_riyadh.sqlite.gz \
+            data/output/hamed_smart_delivery_riyadh.sqlite.report.json \
+            data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256 \
+            --clobber
