@@ -2,6 +2,11 @@ package com.hamed.smartdelivery
 
 import android.Manifest
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import kotlinx.coroutines.launch
+import com.hamed.smartdelivery.database.RiyadhClusterRepository
+import com.hamed.smartdelivery.domain.ClusterCandidate
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -30,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
@@ -90,10 +96,15 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
     val searching = state.mode == WorkMode.SEARCHING
     var permissionMessage by remember { mutableStateOf<String?>(null) }
     var databaseStatus by remember { mutableStateOf("جارٍ التحقق من قاعدة الرياض الأصلية…") }
+    var clusterRepository by remember { mutableStateOf<RiyadhClusterRepository?>(null) }
+    var currentCoordinates by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var nearbyClusters by remember { mutableStateOf<List<ClusterCandidate>>(emptyList()) }
+    val locationScope = androidx.compose.runtime.rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         databaseStatus = try {
             val result = withContext(Dispatchers.IO) { RiyadhDatabase.verifyAndOpen(context) }
+            clusterRepository = RiyadhClusterRepository(context)
             "قاعدة الرياض موثّقة • ${result.userTableCount} جدول"
         } catch (error: Exception) {
             "تعذّر التحقق من قاعدة الرياض: ${error.message ?: "خطأ غير معروف"}"
@@ -110,6 +121,39 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
         } else {
             permissionMessage = "يلزم السماح بالموقع لتشغيل البحث والتجمعات"
         }
+    }
+
+
+    DisposableEffect(searching, clusterRepository) {
+        val repository = clusterRepository
+        if (!searching || repository == null) {
+            onDispose { }
+        } else {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: android.content.Context?, intent: Intent?) {
+                    if (intent?.action != LocationTrackingService.ACTION_LOCATION_UPDATE) return
+                    val lat = intent.getDoubleExtra(LocationTrackingService.EXTRA_LATITUDE, Double.NaN)
+                    val lon = intent.getDoubleExtra(LocationTrackingService.EXTRA_LONGITUDE, Double.NaN)
+                    if (!lat.isFinite() || !lon.isFinite()) return
+                    currentCoordinates = lat to lon
+                    locationScope.launch {
+                        nearbyClusters = withContext(Dispatchers.IO) {
+                            runCatching { repository.nearest(lat, lon, 8) }.getOrDefault(emptyList())
+                        }
+                    }
+                }
+            }
+            ContextCompat.registerReceiver(
+                context, receiver,
+                IntentFilter(LocationTrackingService.ACTION_LOCATION_UPDATE),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            onDispose { runCatching { context.unregisterReceiver(receiver) } }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { runCatching { clusterRepository?.close() } }
     }
 
     LaunchedEffect(searching) {
@@ -194,12 +238,28 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("⌖", color = accent, fontSize = 52.sp, modifier = Modifier.scale(pulse))
-                        Text("منطقة الخريطة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("موقعك والتجمعات القريبة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        val coords = currentCoordinates
                         Text(
-                            if (searching) "سيتم عرض موقعك والتجمعات بعد ربط الخريطة"
-                            else "الخريطة متوقفة حتى تبدأ البحث",
+                            if (!searching) "الخريطة والتحديثات متوقفة حتى تبدأ البحث"
+                            else if (coords == null) "بانتظار أول قراءة GPS دقيقة…"
+                            else "موقعك: %.5f ، %.5f".format(coords.first, coords.second),
                             color = Color(0xFF9FB3C8), fontSize = 12.sp
                         )
+                        if (searching && nearbyClusters.isNotEmpty()) {
+                            nearbyClusters.take(4).forEachIndexed { index, cluster ->
+                                Text(
+                                    "${index + 1}. ${cluster.name} • ${cluster.placeCount} موقع • %.1f كم".format(
+                                        com.hamed.smartdelivery.domain.ClusterSelection.distanceMeters(
+                                            coords!!.first, coords.second, cluster.latitude, cluster.longitude
+                                        ) / 1000.0
+                                    ),
+                                    color = Color(0xFFD5E2EF), fontSize = 11.sp
+                                )
+                            }
+                        } else if (searching && coords != null) {
+                            Text("لا توجد تجمعات في النطاق الجغرافي القريب", color = Color(0xFFFFC078), fontSize = 11.sp)
+                        }
                     }
                 }
             }
