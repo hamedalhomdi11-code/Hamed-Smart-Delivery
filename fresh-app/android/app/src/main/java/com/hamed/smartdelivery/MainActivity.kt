@@ -1,8 +1,13 @@
 package com.hamed.smartdelivery
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -24,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,14 +40,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.hamed.smartdelivery.domain.PrimaryAction
 import com.hamed.smartdelivery.domain.WorkCommand
 import com.hamed.smartdelivery.domain.WorkMode
 import com.hamed.smartdelivery.domain.WorkReducer
 import com.hamed.smartdelivery.domain.WorkState
+import com.hamed.smartdelivery.location.LocationTrackingService
 
 private val Night = Color(0xFF07111F)
 private val Cyan = Color(0xFF52E5D2)
@@ -74,7 +83,31 @@ class MainActivity : ComponentActivity() {
 
 @androidx.compose.runtime.Composable
 private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
+    val context = LocalContext.current
     val searching = state.mode == WorkMode.SEARCHING
+    var permissionMessage by remember { mutableStateOf<String?>(null) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        val hasLocation = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (hasLocation) {
+            permissionMessage = null
+            onCommand(WorkCommand.StartSearch)
+        } else {
+            permissionMessage = "يلزم السماح بالموقع لتشغيل البحث والتجمعات"
+        }
+    }
+
+    LaunchedEffect(searching) {
+        val serviceIntent = Intent(context, LocationTrackingService::class.java)
+        if (searching) {
+            ContextCompat.startForegroundService(context, serviceIntent)
+        } else {
+            context.stopService(serviceIntent)
+        }
+    }
+
     val pulse by animateFloatAsState(if (searching) 1.04f else 1f, label = "mode-pulse")
     val accent by animateColorAsState(if (searching) Cyan else Blue, label = "mode-color")
     val actionLabel = when (state.primaryAction) {
@@ -129,7 +162,7 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                         color = accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(
                         when {
-                            searching -> "نجهّز لك البحث عن الطلبات ونعرض التجمعات القريبة بعد ربط الموقع."
+                            searching -> "البحث نشط. ستظهر التجمعات القريبة بعد ربط قاعدة الرياض والخريطة."
                             state.hasReceivedOrder -> "توقف البحث وتتبع الموقع. أكمل المهمة ثم ارجع للبحث."
                             else -> "ابدأ البحث وقت ما تكون مستعداً. لن يعمل GPS في وضع التوقف."
                         },
@@ -148,7 +181,7 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                         Text("⌖", color = accent, fontSize = 52.sp, modifier = Modifier.scale(pulse))
                         Text("منطقة الخريطة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            if (searching) "سيتم عرض موقعك والتجمعات بعد تفعيل GPS وربط الخريطة"
+                            if (searching) "سيتم عرض موقعك والتجمعات بعد ربط الخريطة"
                             else "الخريطة متوقفة حتى تبدأ البحث",
                             color = Color(0xFF9FB3C8), fontSize = 12.sp
                         )
@@ -156,8 +189,25 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                 }
             }
 
+            if (permissionMessage != null) {
+                Text(permissionMessage!!, color = Color(0xFFFFC078), fontSize = 12.sp)
+            }
+
             Button(
-                onClick = { onCommand(command) },
+                onClick = {
+                    if (state.primaryAction == PrimaryAction.START_SEARCH) {
+                        permissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                                if (android.os.Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS
+                                else Manifest.permission.ACCESS_COARSE_LOCATION
+                            ).distinct().toTypedArray()
+                        )
+                    } else {
+                        onCommand(command)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().height(62.dp).scale(pulse),
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
