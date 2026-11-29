@@ -106,9 +106,12 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
 
     LaunchedEffect(Unit) {
         databaseStatus = try {
-            val result = withContext(Dispatchers.IO) { RiyadhDatabase.verifyAndOpen(context) }
-            clusterRepository = RiyadhClusterRepository(context)
-            "قاعدة الرياض موثّقة • ${result.userTableCount} جدول"
+            val verified = withContext(Dispatchers.IO) {
+                val result = RiyadhDatabase.verifyAndOpen(context)
+                result to RiyadhClusterRepository(context)
+            }
+            clusterRepository = verified.second
+            "قاعدة الرياض موثّقة • ${verified.first.userTableCount} جدول"
         } catch (error: Exception) {
             "تعذّر التحقق من قاعدة الرياض: ${error.message ?: "خطأ غير معروف"}"
         }
