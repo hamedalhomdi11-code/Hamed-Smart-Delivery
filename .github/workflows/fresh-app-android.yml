@@ -11,6 +11,10 @@ on:
       - ".github/workflows/fresh-app-android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
@@ -20,6 +24,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Download original Riyadh database artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: hamed-smart-delivery-riyadh-database
+          path: ${{ runner.temp }}/riyadh-db
+          repository: ${{ github.repository }}
+          run-id: 45733112691
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify and install original Riyadh database asset
+        run: bash fresh-app/scripts/prepare_riyadh_database.sh "${{ runner.temp }}/riyadh-db" fresh-app/android/app
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
