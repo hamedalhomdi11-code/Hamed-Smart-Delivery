@@ -24,9 +24,8 @@ class RouteDeviationTest {
         val duringCooldown = RouteDeviationDetector.update(alerted.state, far, route, 3_000L)
         val stillCooling = RouteDeviationDetector.update(duringCooldown.state, far, route, 10_000L)
         assertFalse(stillCooling.shouldAlert)
-        val afterCooldown1 = RouteDeviationDetector.update(stillCooling.state, far, route, 23_000L)
-        val afterCooldown2 = RouteDeviationDetector.update(afterCooldown1.state, far, route, 24_000L)
-        assertTrue(afterCooldown2.shouldAlert)
+        val afterCooldown = RouteDeviationDetector.update(stillCooling.state, far, route, 23_000L)
+        assertTrue(afterCooldown.shouldAlert)
     }
 
     @Test fun returningToRouteResetsOutsideCounter() {
