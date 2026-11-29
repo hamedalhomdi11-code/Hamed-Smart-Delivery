@@ -292,7 +292,8 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Button(
+                    GlassActionButton(
+                        label = "تبديل التجمع",
                         onClick = {
                             clusterEngine = ClusterEngine.switchManually(
                                 clusterEngine, coordinates.first, coordinates.second,
@@ -300,9 +301,11 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                             )
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B4560))
-                    ) { Text("تبديل التجمع") }
-                    Button(
+                        height = 48.dp,
+                        tint = Color(0xFF52B8FF)
+                    )
+                    GlassActionButton(
+                        label = "تهيئة التجمعات",
                         onClick = {
                             clusterEngine = ClusterEngine.reset(
                                 coordinates.first, coordinates.second,
@@ -310,8 +313,9 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                             )
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF254A52))
-                    ) { Text("تهيئة التجمعات") }
+                        height = 48.dp,
+                        tint = Color(0xFF52E5D2)
+                    )
                 }
                 Text(
                     currentCluster?.let { "التجمع المختار: ${it.name} • ${it.placeCount} موقع" }
