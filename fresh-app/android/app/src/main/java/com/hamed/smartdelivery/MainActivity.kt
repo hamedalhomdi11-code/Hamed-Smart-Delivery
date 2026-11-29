@@ -331,7 +331,8 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                 Text(permissionMessage!!, color = Color(0xFFFFC078), fontSize = 12.sp)
             }
 
-            Button(
+            GlassActionButton(
+                label = actionLabel,
                 enabled = state.primaryAction != PrimaryAction.START_SEARCH || clusterRepository != null,
                 onClick = {
                     if (state.primaryAction == PrimaryAction.START_SEARCH && clusterRepository == null) {
@@ -349,26 +350,19 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                         onCommand(command)
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(62.dp).scale(pulse),
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accent.copy(alpha = 0.88f),
-                    contentColor = Color(0xFF061522)
-                )
-            ) {
-                Text(actionLabel, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            }
+                modifier = Modifier.fillMaxWidth().scale(pulse),
+                height = 62.dp,
+                tint = accent,
+                prominent = true
+            )
 
             if (state.shouldShowEndWork) {
-                Button(
+                GlassActionButton(
+                    label = "إنهاء العمل",
                     onClick = { onCommand(WorkCommand.EndWork) },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White.copy(alpha = 0.10f),
-                        contentColor = Color.White
-                    )
-                ) { Text("إنهاء العمل", fontWeight = FontWeight.SemiBold) }
+                    height = 52.dp,
+                    tint = Color(0xFF8FA9C4)
+                )
             }
             Spacer(Modifier.height(2.dp))
             Text("قيادة أذكى • تركيز أعلى • طريق أوضح", color = Color(0xFF8197AD), fontSize = 11.sp)
