@@ -8,7 +8,7 @@ data class ClusterVisit(
         nowMillis - arrivedAtMillis >= ClusterRules.ARRIVAL_DWELL_MILLIS
 
     fun remainingDwellMillis(nowMillis: Long): Long =
-        (ClusterRules.ARRIVAL_DWELL_MILLIS - (nowMillis - arrivedAtMillis))
+        (ClusterRules.ARRIVAL_DWELL_MILLIS - (nowMillis - arrivedAtMillis).coerceAtLeast(0L))
             .coerceAtLeast(0L)
 }
 
