@@ -118,9 +118,11 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
     ) { result ->
         val hasLocation = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
             result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (hasLocation) {
+        if (hasLocation && clusterRepository != null) {
             permissionMessage = null
             onCommand(WorkCommand.StartSearch)
+        } else if (hasLocation) {
+            permissionMessage = "قاعدة الرياض لم تجتز التحقق؛ تم منع تشغيل البحث"
         } else {
             permissionMessage = "يلزم السماح بالموقع لتشغيل البحث والتجمعات"
         }
@@ -228,7 +230,7 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
                         color = accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(
                         when {
-                            searching -> "البحث نشط. ستظهر التجمعات القريبة بعد ربط قاعدة الرياض والخريطة."
+                            searching -> "البحث نشط. يتم تحديث موقعك واختيار التجمعات من قاعدة الرياض الأصلية."
                             state.hasReceivedOrder -> "توقف البحث وتتبع الموقع. أكمل المهمة ثم ارجع للبحث."
                             else -> "ابدأ البحث وقت ما تكون مستعداً. لن يعمل GPS في وضع التوقف."
                         },
@@ -318,8 +320,11 @@ private fun DriverHome(state: WorkState, onCommand: (WorkCommand) -> Unit) {
             }
 
             Button(
+                enabled = state.primaryAction != PrimaryAction.START_SEARCH || clusterRepository != null,
                 onClick = {
-                    if (state.primaryAction == PrimaryAction.START_SEARCH) {
+                    if (state.primaryAction == PrimaryAction.START_SEARCH && clusterRepository == null) {
+                        permissionMessage = "انتظر التحقق من قاعدة الرياض الأصلية قبل بدء البحث"
+                    } else if (state.primaryAction == PrimaryAction.START_SEARCH) {
                         permissionLauncher.launch(
                             arrayOf(
                                 Manifest.permission.ACCESS_FINE_LOCATION,
