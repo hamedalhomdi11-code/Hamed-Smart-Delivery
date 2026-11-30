@@ -62,5 +62,7 @@ jobs:
           gh release upload riyadh-db-current \
             data/output/hamed_smart_delivery_riyadh.sqlite.gz \
             data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256 \
-            data/output/hamed_smart_delivery_riyadh.sqlite.report.json \
+            data/output/priority_migration.report.json \
+            data/output/brand_link_reconciliation.report.json \
+            data/output/baseline_counts.json \
             --clobber
