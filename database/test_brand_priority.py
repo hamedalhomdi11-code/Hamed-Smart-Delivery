@@ -15,6 +15,9 @@ assert con.execute("SELECT COUNT(*) FROM brands WHERE category='restaurant' AND 
 # Required identity: Bayt Al Shawarma must remain its own top-tier brand.
 bayt = con.execute("SELECT id, priority_tier FROM brands WHERE id='bayt_al_shawarma'").fetchone()
 assert bayt and bayt["priority_tier"] == 1
+bayt_branch_count = con.execute("SELECT COUNT(*) FROM brand_place_links WHERE brand_id='bayt_al_shawarma'").fetchone()[0]
+assert bayt_branch_count >= 1, "Bayt Al Shawarma must retain at least one source-backed Riyadh branch"
+assert con.execute("SELECT COUNT(*) FROM brands WHERE category='restaurant' AND (name_en IS NULL OR trim(name_en)='' OR name_ar IS NULL OR trim(name_ar)='')").fetchone()[0] == 0
 # Similar names are not merged; Shawarma House is a separate directory identity.
 house = con.execute("SELECT id FROM brands WHERE id='shawarma_house'").fetchone()
 assert house and house["id"] != bayt["id"]
@@ -41,6 +44,7 @@ print({
  "tier_counts": dict(con.execute("SELECT priority_tier, COUNT(*) FROM brands WHERE category='restaurant' GROUP BY priority_tier").fetchall()),
  "verified_source_branch_links": con.execute("SELECT COUNT(*) FROM brand_place_links").fetchone()[0],
  "bayt_al_shawarma_tier": bayt["priority_tier"],
+ "bayt_al_shawarma_source_branches": bayt_branch_count,
  "shawarma_house_separate": True
 })
 con.close()
