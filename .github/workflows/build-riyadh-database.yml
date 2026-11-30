@@ -34,7 +34,7 @@ jobs:
       - name: Download latest official Overture Places for Riyadh
         continue-on-error: true
         run: |
-          overturemaps download \
+          timeout 120s overturemaps download \
             --bbox=46.20,24.05,47.35,25.15 \
             -f geoparquet --type=place \
             -o data/source/overture-riyadh-places.parquet
