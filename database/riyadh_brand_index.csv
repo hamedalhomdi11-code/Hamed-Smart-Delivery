@@ -1,23 +1,67 @@
-brand_id,name_en,name_ar,category,aliases
-kudu,Kudu,كودو,restaurant,"Kudu|كودو"
-mcdonalds,McDonald's,ماكدونالدز,restaurant,"McDonald's|McDonalds|ماكدونالدز|ماكدونالد"
-bayt_al_shawarma,Bayt Al Shawarma,بيت الشاورما,restaurant,"Bayt Al Shawarma|بيت الشاورما"
-rosmar,Rosmar,روزمار,restaurant,"Rosmar|روزمار"
-fawwar_altaif,Fawwar Al Taif,فوار الطايف,restaurant,"Fawwar Al Taif|فوار الطايف"
-albaik,Albaik,البيك,restaurant,"Albaik|البيك"
-herfy,Herfy,هرفي,restaurant,"Herfy|هرفي"
-shawarmer,Shawarmer,شاورمر,restaurant,"Shawarmer|شاورمر"
-burger_king,Burger King,برجر كنج,restaurant,"Burger King|برجر كنج|برغر كينغ"
-hardees,Hardee's,هارديز,restaurant,"Hardee's|Hardees|هارديز"
-dominos,Domino's Pizza,دومينوز,restaurant,"Domino's|Dominos|دومينوز"
-pizza_hut,Pizza Hut,بيتزا هت,restaurant,"Pizza Hut|بيتزا هت"
-starbucks,Starbucks,ستاربكس,cafe,"Starbucks|ستاربكس"
-dunkin,Dunkin',دانكن,cafe,"Dunkin|Dunkin'|دانكن"
-barns,Barn's,بارنز,cafe,"Barn's|Barns|بارنز"
-tamimi,Tamimi Markets,أسواق التميمي,supermarket,"Tamimi|Tamimi Markets|أسواق التميمي|التميمي"
-othaim,Othaim Markets,أسواق العثيم,supermarket,"Othaim|Othaim Markets|أسواق العثيم|العثيم"
-carrefour,Carrefour,كارفور,hypermarket,"Carrefour|كارفور"
-panda,Panda,بنده,supermarket,"Panda|بنده"
-danube,Danube,الدانوب,supermarket,"Danube|الدانوب"
-nahdi,Nahdi Pharmacy,صيدلية النهدي,pharmacy,"Nahdi|Nahdi Pharmacy|النهدي"
-al_dawaa,Al-Dawaa Pharmacy,صيدلية الدواء,pharmacy,"Al-Dawaa|Aldawaa|الدواء"
+brand_id,name_en,name_ar,category,aliases,priority_tier,priority_note
+kudu,Kudu,كودو,restaurant,"Kudu|كودو",3,Initial directory tier; branch links remain exact-match only
+mcdonalds,McDonald's,ماكدونالدز,restaurant,"McDonald's|McDonalds|ماكدونالدز|ماكدونالد",3,Initial directory tier; branch links remain exact-match only
+bayt_al_shawarma,Bayt Al Shawarma,بيت الشاورما,restaurant,"Bayt Al Shawarma|بيت الشاورما",3,Initial directory tier; branch links remain exact-match only
+rosmar,Rosmar,روزمار,restaurant,"Rosmar|روزمار",3,Initial directory tier; branch links remain exact-match only
+fawwar_altaif,Fawwar Al Taif,فوار الطايف,restaurant,"Fawwar Al Taif|فوار الطايف",3,Initial directory tier; branch links remain exact-match only
+albaik,Albaik,البيك,restaurant,"Albaik|البيك",3,Initial directory tier; branch links remain exact-match only
+herfy,Herfy,هرفي,restaurant,"Herfy|هرفي",3,Initial directory tier; branch links remain exact-match only
+shawarmer,Shawarmer,شاورمر,restaurant,"Shawarmer|شاورمر",3,Initial directory tier; branch links remain exact-match only
+burger_king,Burger King,برجر كنج,restaurant,"Burger King|برجر كنج|برغر كينغ",3,Initial directory tier; branch links remain exact-match only
+hardees,Hardee's,هارديز,restaurant,"Hardee's|Hardees|هارديز",3,Initial directory tier; branch links remain exact-match only
+dominos,Domino's Pizza,دومينوز,restaurant,"Domino's|Dominos|دومينوز",3,Initial directory tier; branch links remain exact-match only
+pizza_hut,Pizza Hut,بيتزا هت,restaurant,"Pizza Hut|بيتزا هت",3,Initial directory tier; branch links remain exact-match only
+starbucks,Starbucks,ستاربكس,cafe,"Starbucks|ستاربكس",3,Initial directory tier; branch links remain exact-match only
+dunkin,Dunkin',دانكن,cafe,"Dunkin|Dunkin'|دانكن",3,Initial directory tier; branch links remain exact-match only
+barns,Barn's,بارنز,cafe,"Barn's|Barns|بارنز",3,Initial directory tier; branch links remain exact-match only
+tamimi,Tamimi Markets,أسواق التميمي,supermarket,"Tamimi|Tamimi Markets|أسواق التميمي|التميمي",3,Initial directory tier; branch links remain exact-match only
+othaim,Othaim Markets,أسواق العثيم,supermarket,"Othaim|Othaim Markets|أسواق العثيم|العثيم",3,Initial directory tier; branch links remain exact-match only
+carrefour,Carrefour,كارفور,hypermarket,"Carrefour|كارفور",3,Initial directory tier; branch links remain exact-match only
+panda,Panda,بنده,supermarket,"Panda|بنده",3,Initial directory tier; branch links remain exact-match only
+danube,Danube,الدانوب,supermarket,"Danube|الدانوب",3,Initial directory tier; branch links remain exact-match only
+nahdi,Nahdi Pharmacy,صيدلية النهدي,pharmacy,"Nahdi|Nahdi Pharmacy|النهدي",3,Initial directory tier; branch links remain exact-match only
+al_dawaa,Al-Dawaa Pharmacy,صيدلية الدواء,pharmacy,"Al-Dawaa|Aldawaa|الدواء",3,Initial directory tier; branch links remain exact-match only
+mama_noura,Mama Noura,ماما نورة,restaurant,"Mama Noura|ماما نورة",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
+al_romansiah,Al Romansiah,الرومانسية,restaurant,"Al Romansiah|الرومانسية",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
+shawaya_al_khaleej,Shawaya Al Khaleej,شواية الخليج,restaurant,"Shawaya Al Khaleej|شواية الخليج",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
+kfc,KFC,كنتاكي,restaurant,"KFC|كنتاكي",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
+al_tazaj,Al Tazaj,الطازج,restaurant,"Al Tazaj|الطازج",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
+shawarma_house,Shawarma House,بيت الشاورما؟,restaurant,"Shawarma House|بيت الشاورما؟",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+shawarma_ayedh,Shawarma Ayedh,شاورما عايض,restaurant,"Shawarma Ayedh|شاورما عايض",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+burgerizzr,Burgerizzr,برغرايززر,restaurant,"Burgerizzr|برغرايززر",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+the_burgers_origin,The Burgers Origin,ذا برجرز أوريجين,restaurant,"The Burgers Origin|ذا برجرز أوريجين",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+century_burger,Century Burger,سنتشري برجر,restaurant,"Century Burger|سنتشري برجر",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+pickl,Pickl,بيكل,restaurant,"Pickl|بيكل",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+maestro_pizza,Maestro Pizza,مايسترو بيتزا,restaurant,"Maestro Pizza|مايسترو بيتزا",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+papa_johns,Papa Johns,بابا جونز,restaurant,"Papa Johns|بابا جونز",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+five_guys,Five Guys,فايف جايز,restaurant,"Five Guys|فايف جايز",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+shake_shack,Shake Shack,شيك شاك,restaurant,"Shake Shack|شيك شاك",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+texas_chicken,Texas Chicken,تكساس تشيكن,restaurant,"Texas Chicken|تكساس تشيكن",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+popeyes,Popeyes,بوبايز,restaurant,"Popeyes|بوبايز",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+operation_falafel,Operation Falafel,أوبريشن فلافل,restaurant,"Operation Falafel|أوبريشن فلافل",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+zaatar_w_zeit,Zaatar w Zeit,زعتر وزيت,restaurant,"Zaatar w Zeit|زعتر وزيت",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+najd_village,Najd Village,قرية نجد,restaurant,"Najd Village|قرية نجد",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+aseeb,Aseeb,عسيب,restaurant,"Aseeb|عسيب",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+lusin,Lusin,لوسين,restaurant,"Lusin|لوسين",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+myazu,Myazu,ميازو,restaurant,"Myazu|ميازو",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+clap,CLAP,كلاب,restaurant,"CLAP|كلاب",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+coya,COYA,كويا,restaurant,"COYA|كويا",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+pf_changs,P.F. Chang's,بي إف تشانغز,restaurant,"P.F. Chang's|بي إف تشانغز",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+chilis,Chili's,تشيليز,restaurant,"Chili's|تشيليز",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+nandos,Nando's,ناندوز,restaurant,"Nando's|ناندوز",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+shawarma_classic,Shawarma Classic,شاورما كلاسيك,restaurant,"Shawarma Classic|شاورما كلاسيك",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+shawarma_time,Shawarma Time,شاورما تايم,restaurant,"Shawarma Time|شاورما تايم",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+jafnah,Jafnah,جفنة,restaurant,"Jafnah|جفنة",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+maktoom_bakhlah,Maktoom Bakhlah,مكتوم بخلة,restaurant,"Maktoom Bakhlah|مكتوم بخلة",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+nomas,NOMAS,نوماس,restaurant,"NOMAS|نوماس",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+phet_phet,Phet Phet,فيت فيت,restaurant,"Phet Phet|فيت فيت",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+tim_hortons,Tim Hortons,تيم هورتنز,restaurant,"Tim Hortons|تيم هورتنز",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+half_million,Half Million,هاف مليون,restaurant,"Half Million|هاف مليون",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+urth_caffe,Urth Caffé,أورث كافيه,restaurant,"Urth Caffé|أورث كافيه",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+dose,Dose,دوز,restaurant,"Dose|دوز",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+dr_cafe,Dr.Café,د. كيف,restaurant,"Dr.Café|د. كيف",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+subway,Subway,صب واي,restaurant,"Subway|صب واي",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+little_caesars,Little Caesars,ليتل سيزرز,restaurant,"Little Caesars|ليتل سيزرز",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+pizza_inn,Pizza Inn,بيتزا إن,restaurant,"Pizza Inn|بيتزا إن",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+cheesecake_factory,The Cheesecake Factory,ذا تشيزكيك فاكتوري,restaurant,"The Cheesecake Factory|ذا تشيزكيك فاكتوري",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
+tgi_fridays,TGI Fridays,تي جي آي فرايديز,restaurant,"TGI Fridays|تي جي آي فرايديز",3,Initial Riyadh shortlist tier; no branch is created without an exact source match
