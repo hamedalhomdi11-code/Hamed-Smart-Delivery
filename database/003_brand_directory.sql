@@ -5,7 +5,9 @@ CREATE TABLE IF NOT EXISTS brands (
   name_en TEXT NOT NULL,
   name_ar TEXT,
   category TEXT NOT NULL CHECK (category IN ('restaurant','supermarket','hypermarket','grocery','pharmacy','cafe','bakery','other')),
-  source_note TEXT NOT NULL DEFAULT 'Seeded brand index; aliases require validation'
+  source_note TEXT NOT NULL DEFAULT 'Seeded brand index; aliases require validation',
+  priority_tier INTEGER NOT NULL DEFAULT 3 CHECK (priority_tier BETWEEN 1 AND 3),
+  priority_note TEXT NOT NULL DEFAULT 'Initial directory tier; not live demand'
 );
 
 CREATE TABLE IF NOT EXISTS brand_aliases (

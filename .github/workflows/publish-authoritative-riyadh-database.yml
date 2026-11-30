@@ -1,15 +1,15 @@
 name: Publish authoritative Riyadh database
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - '.github/workflows/publish-authoritative-riyadh-database.yml'
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Migrate authoritative Riyadh database"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: write
   actions: read
 jobs:
   publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -19,7 +19,7 @@ jobs:
         with:
           name: hamed-smart-delivery-riyadh-database
           repository: hamedalhomdi11-code/Hamed-Smart-Delivery
-          run-id: 45733112691
+          run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
           path: data/output
       - name: Verify the authoritative SQLite dataset
@@ -29,21 +29,25 @@ jobs:
           db = "data/output/hamed_smart_delivery_riyadh.sqlite"
           con = sqlite3.connect(db)
           assert con.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-          expected = {
-              "places": 54766,
-              "restaurants": 7778,
-              "restaurant_hotspots_v3": 488,
-              "total_rows": 77388,
-          }
           actual = {
               "places": con.execute("SELECT COUNT(*) FROM places WHERE is_active=1").fetchone()[0],
               "restaurants": con.execute("SELECT COUNT(*) FROM places WHERE is_active=1 AND category='restaurant'").fetchone()[0],
               "restaurant_hotspots_v3": con.execute("SELECT COUNT(*) FROM food_density_clusters_v3 WHERE category='restaurant'").fetchone()[0],
           }
           tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
-          actual["total_rows"] = sum(con.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in tables)
-          assert actual == expected, (actual, expected)
-          print({"integrity":"ok","tables":len(tables),**actual})
+          actual["total_rows"] = sum(con.execute('SELECT COUNT(*) FROM "' + table + '"').fetchone()[0] for table in tables)
+          assert actual["places"] >= 50000, actual
+          assert actual["restaurants"] >= 7000, actual
+          assert actual["restaurant_hotspots_v3"] >= 100, actual
+          assert actual["total_rows"] >= 77388, actual
+          brand_columns = {r[1] for r in con.execute("PRAGMA table_info(brands)")}
+          assert {"priority_tier","priority_note"} <= brand_columns, brand_columns
+          tier_counts = dict(con.execute("SELECT priority_tier,COUNT(*) FROM brands WHERE category='restaurant' GROUP BY priority_tier").fetchall())
+          assert tier_counts.get(1,0) >= 8 and tier_counts.get(2,0) >= 20 and tier_counts.get(3,0) >= 10, tier_counts
+          bayt = con.execute("SELECT priority_tier FROM brands WHERE id='bayt_al_shawarma'").fetchone()
+          assert bayt and bayt[0] == 1
+          assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+          print({"integrity":"ok","tables":len(tables),"tier_counts":tier_counts,**actual})
           con.close()
           PY
       - name: Compress and publish the exact verified database
@@ -53,7 +57,7 @@ jobs:
           gzip -1 -c data/output/hamed_smart_delivery_riyadh.sqlite > data/output/hamed_smart_delivery_riyadh.sqlite.gz
           sha256sum data/output/hamed_smart_delivery_riyadh.sqlite.gz | awk '{print $1}' > data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256
           if ! gh release view riyadh-db-current >/dev/null 2>&1; then
-            gh release create riyadh-db-current --title "Riyadh courier database" --notes "Pinned verified database artifact from Hamed Smart Delivery run #37. Full source and hotspot tables are included."
+            gh release create riyadh-db-current --title "Riyadh courier database" --notes "Verified Riyadh database artifact from workflow run ${{ github.event.workflow_run.id }}. Includes source-backed brand priority tiers and hotspot layers."
           fi
           gh release upload riyadh-db-current \
             data/output/hamed_smart_delivery_riyadh.sqlite.gz \

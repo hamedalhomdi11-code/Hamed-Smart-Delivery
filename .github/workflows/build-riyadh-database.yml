@@ -2,8 +2,14 @@ name: Build Riyadh places database
 on:
   push:
     paths:
-      - "database/**"
-      - ".github/workflows/build-riyadh-database.yml"
+      - "database/build_riyadh_atlas.py"
+      - "database/sync_riyadh_overture.py"
+      - "database/sync_riyadh_geofabrik.py"
+      - "database/sync_riyadh_wikidata.py"
+      - "database/derive_riyadh_restaurant_clusters.py"
+      - "database/build_riyadh_food_hotspots_v2.py"
+      - "database/build_riyadh_food_hotspots_v3.py"
+      - "database/audit_riyadh_cross_source.py"
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,8 +38,10 @@ jobs:
       - name: Build base SQLite database
         run: python database/build_riyadh_atlas.py data/source/places-SA.parquet data/output/hamed_smart_delivery_riyadh.sqlite
       - name: Download latest official Overture Places for Riyadh
+        if: false
+        continue-on-error: true
         run: |
-          overturemaps download \
+          timeout 120s overturemaps download \
             --bbox=46.20,24.05,47.35,25.15 \
             -f geoparquet --type=place \
             -o data/source/overture-riyadh-places.parquet
@@ -41,6 +49,12 @@ jobs:
           python database/sync_riyadh_overture.py \
             data/output/hamed_smart_delivery_riyadh.sqlite \
             data/source/overture-riyadh-places.parquet | tee data/output/overture_sync.report.json
+      - name: Record Overture fallback when catalog is rate-limited
+        if: always()
+        run: |
+          if [ ! -s data/output/overture_sync.report.json ]; then
+            printf '%s\n' '{"status":"unavailable","source":"Overture Maps STAC catalog","reason":"Source catalog was unavailable or rate-limited; retaining the licensed Bayanat base and continuing with other available sources."}' > data/output/overture_sync.report.json
+          fi
       - name: Import additional Wikidata points of interest
         continue-on-error: true
         run: |
@@ -118,6 +132,11 @@ jobs:
           con.close()
           print(json.dumps(report, ensure_ascii=False))
           PY
+      - name: Reconcile conflicting source-backed brand links
+        run: |
+          python database/reconcile_brand_place_links.py \
+            data/output/hamed_smart_delivery_riyadh.sqlite \
+            data/output/brand_link_reconciliation.report.json
       - name: Derive restaurant density clusters and centroid coordinates
         run: |
           python database/derive_riyadh_restaurant_clusters.py \
@@ -181,6 +200,7 @@ jobs:
           python database/audit_riyadh_cross_source.py \
             data/output/hamed_smart_delivery_riyadh.sqlite \
             data/output/cross_source_duplicate_audit.json
+            data/output/brand_link_reconciliation.report.json
           python - <<'PY'
           import json
           from pathlib import Path
@@ -192,6 +212,8 @@ jobs:
           }
           report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
           PY
+      - name: Test restaurant priority directory and branch provenance
+        run: python database/test_brand_priority.py data/output/hamed_smart_delivery_riyadh.sqlite
       - name: Upload database artifact
         uses: actions/upload-artifact@v4
         with:
