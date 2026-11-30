@@ -9,6 +9,7 @@ assert con.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
 assert con.execute("PRAGMA foreign_key_check").fetchall() == []
 cols = {r[1] for r in con.execute("PRAGMA table_info(brands)")}
 assert {"priority_tier", "priority_note"} <= cols
+assert con.execute("SELECT COUNT(*) FROM brands WHERE priority_note IS NULL OR trim(priority_note)=''").fetchone()[0] == 0
 assert con.execute("SELECT COUNT(*) FROM brands WHERE category='restaurant' AND priority_tier=1").fetchone()[0] >= 8
 assert con.execute("SELECT COUNT(*) FROM brands WHERE category='restaurant' AND priority_tier=2").fetchone()[0] >= 20
 assert con.execute("SELECT COUNT(*) FROM brands WHERE category='restaurant' AND priority_tier=3").fetchone()[0] >= 10
