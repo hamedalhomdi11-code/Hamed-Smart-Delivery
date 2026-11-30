@@ -192,6 +192,8 @@ jobs:
           }
           report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
           PY
+      - name: Test restaurant priority directory and branch provenance
+        run: python database/test_brand_priority.py data/output/hamed_smart_delivery_riyadh.sqlite
       - name: Upload database artifact
         uses: actions/upload-artifact@v4
         with:
