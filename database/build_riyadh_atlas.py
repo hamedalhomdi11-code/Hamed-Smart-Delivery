@@ -149,8 +149,9 @@ def main():
     with open("database/riyadh_brand_index.csv", newline="", encoding="utf-8-sig") as fp:
         for item in csv.DictReader(fp):
             con.execute(
-                "INSERT OR IGNORE INTO brands(id,name_en,name_ar,category) VALUES (?,?,?,?)",
-                (item["brand_id"], item["name_en"], item["name_ar"], item["category"])
+                "INSERT OR IGNORE INTO brands(id,name_en,name_ar,category,priority_tier,priority_note) VALUES (?,?,?,?,?,?)",
+                (item["brand_id"], item["name_en"], item["name_ar"], item["category"],
+                 int(item.get("priority_tier") or 3), item.get("priority_note") or "Initial directory tier; not live demand")
             )
             for alias in item["aliases"].split("|"):
                 normalized = norm_brand(alias)
