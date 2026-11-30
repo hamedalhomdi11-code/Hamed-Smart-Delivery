@@ -1,16 +1,16 @@
 brand_id,name_en,name_ar,category,aliases,priority_tier,priority_note
-kudu,Kudu,كودو,restaurant,"Kudu|كودو",3,Initial directory tier; branch links remain exact-match only
-mcdonalds,McDonald's,ماكدونالدز,restaurant,"McDonald's|McDonalds|ماكدونالدز|ماكدونالد",3,Initial directory tier; branch links remain exact-match only
-bayt_al_shawarma,Bayt Al Shawarma,بيت الشاورما,restaurant,"Bayt Al Shawarma|بيت الشاورما",3,Initial directory tier; branch links remain exact-match only
+kudu,Kudu,كودو,restaurant,"Kudu|كودو",1,Approved initial importance tier; branch links remain exact-match only
+mcdonalds,McDonald's,ماكدونالدز,restaurant,"McDonald's|McDonalds|ماكدونالدز|ماكدونالد",1,Approved initial importance tier; branch links remain exact-match only
+bayt_al_shawarma,Bayt Al Shawarma,بيت الشاورما,restaurant,"Bayt Al Shawarma|بيت الشاورما",1,Approved initial importance tier; branch links remain exact-match only
 rosmar,Rosmar,روزمار,restaurant,"Rosmar|روزمار",3,Initial directory tier; branch links remain exact-match only
 fawwar_altaif,Fawwar Al Taif,فوار الطايف,restaurant,"Fawwar Al Taif|فوار الطايف",3,Initial directory tier; branch links remain exact-match only
-albaik,Albaik,البيك,restaurant,"Albaik|البيك",3,Initial directory tier; branch links remain exact-match only
-herfy,Herfy,هرفي,restaurant,"Herfy|هرفي",3,Initial directory tier; branch links remain exact-match only
-shawarmer,Shawarmer,شاورمر,restaurant,"Shawarmer|شاورمر",3,Initial directory tier; branch links remain exact-match only
-burger_king,Burger King,برجر كنج,restaurant,"Burger King|برجر كنج|برغر كينغ",3,Initial directory tier; branch links remain exact-match only
-hardees,Hardee's,هارديز,restaurant,"Hardee's|Hardees|هارديز",3,Initial directory tier; branch links remain exact-match only
-dominos,Domino's Pizza,دومينوز,restaurant,"Domino's|Dominos|دومينوز",3,Initial directory tier; branch links remain exact-match only
-pizza_hut,Pizza Hut,بيتزا هت,restaurant,"Pizza Hut|بيتزا هت",3,Initial directory tier; branch links remain exact-match only
+albaik,Albaik,البيك,restaurant,"Albaik|البيك",1,Approved initial importance tier; branch links remain exact-match only
+herfy,Herfy,هرفي,restaurant,"Herfy|هرفي",1,Approved initial importance tier; branch links remain exact-match only
+shawarmer,Shawarmer,شاورمر,restaurant,"Shawarmer|شاورمر",1,Approved initial importance tier; branch links remain exact-match only
+burger_king,Burger King,برجر كنج,restaurant,"Burger King|برجر كنج|برغر كينغ",1,Approved initial importance tier; branch links remain exact-match only
+hardees,Hardee's,هارديز,restaurant,"Hardee's|Hardees|هارديز",2,Approved initial importance tier; branch links remain exact-match only
+dominos,Domino's Pizza,دومينوز,restaurant,"Domino's|Dominos|دومينوز",2,Approved initial importance tier; branch links remain exact-match only
+pizza_hut,Pizza Hut,بيتزا هت,restaurant,"Pizza Hut|بيتزا هت",2,Approved initial importance tier; branch links remain exact-match only
 starbucks,Starbucks,ستاربكس,cafe,"Starbucks|ستاربكس",3,Initial directory tier; branch links remain exact-match only
 dunkin,Dunkin',دانكن,cafe,"Dunkin|Dunkin'|دانكن",3,Initial directory tier; branch links remain exact-match only
 barns,Barn's,بارنز,cafe,"Barn's|Barns|بارنز",3,Initial directory tier; branch links remain exact-match only
@@ -26,7 +26,7 @@ al_romansiah,Al Romansiah,الرومانسية,restaurant,"Al Romansiah|الرو
 shawaya_al_khaleej,Shawaya Al Khaleej,شواية الخليج,restaurant,"Shawaya Al Khaleej|شواية الخليج",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
 kfc,KFC,كنتاكي,restaurant,"KFC|كنتاكي",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
 al_tazaj,Al Tazaj,الطازج,restaurant,"Al Tazaj|الطازج",1,Initial Riyadh shortlist tier; no branch is created without an exact source match
-shawarma_house,Shawarma House,بيت الشاورما؟,restaurant,"Shawarma House|بيت الشاورما؟",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
+shawarma_house,Shawarma House,شاورما هاوس,restaurant,"Shawarma House|بيت الشاورما؟",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
 shawarma_ayedh,Shawarma Ayedh,شاورما عايض,restaurant,"Shawarma Ayedh|شاورما عايض",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
 burgerizzr,Burgerizzr,برغرايززر,restaurant,"Burgerizzr|برغرايززر",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
 the_burgers_origin,The Burgers Origin,ذا برجرز أوريجين,restaurant,"The Burgers Origin|ذا برجرز أوريجين",2,Initial Riyadh shortlist tier; no branch is created without an exact source match
