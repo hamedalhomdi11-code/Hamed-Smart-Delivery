@@ -2,8 +2,14 @@ name: Build Riyadh places database
 on:
   push:
     paths:
-      - "database/**"
-      - ".github/workflows/build-riyadh-database.yml"
+      - "database/build_riyadh_atlas.py"
+      - "database/sync_riyadh_overture.py"
+      - "database/sync_riyadh_geofabrik.py"
+      - "database/sync_riyadh_wikidata.py"
+      - "database/derive_riyadh_restaurant_clusters.py"
+      - "database/build_riyadh_food_hotspots_v2.py"
+      - "database/build_riyadh_food_hotspots_v3.py"
+      - "database/audit_riyadh_cross_source.py"
   workflow_dispatch:
 permissions:
   contents: read
