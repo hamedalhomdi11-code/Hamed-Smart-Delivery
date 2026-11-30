@@ -1,0 +1,86 @@
+name: Migrate authoritative Riyadh database
+on:
+  push:
+    branches: [ main, 'data/**' ]
+    paths:
+      - 'database/riyadh_brand_index.csv'
+      - 'database/migrate_authoritative_riyadh_db.py'
+      - 'database/reconcile_brand_place_links.py'
+      - 'database/test_brand_priority.py'
+      - '.github/workflows/migrate-authoritative-riyadh-database.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the current authoritative Riyadh database
+        run: |
+          mkdir -p data/output
+          base="https://github.com/hamedalhomdi11-code/Hamed-Smart-Delivery/releases/download/riyadh-db-current"
+          curl -fL --retry 5 --retry-all-errors --retry-delay 5 "$base/hamed_smart_delivery_riyadh.sqlite.gz" -o data/output/hamed_smart_delivery_riyadh.sqlite.gz
+          curl -fL --retry 5 --retry-all-errors --retry-delay 5 "$base/hamed_smart_delivery_riyadh.sqlite.gz.sha256" -o data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256
+          expected="$(awk '{print $1}' data/output/hamed_smart_delivery_riyadh.sqlite.gz.sha256)"
+          actual="$(sha256sum data/output/hamed_smart_delivery_riyadh.sqlite.gz | awk '{print $1}')"
+          test "$expected" = "$actual"
+          gzip -dc data/output/hamed_smart_delivery_riyadh.sqlite.gz > data/output/hamed_smart_delivery_riyadh.sqlite
+          rm data/output/hamed_smart_delivery_riyadh.sqlite.gz
+      - name: Capture authoritative baseline counts
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          db="data/output/hamed_smart_delivery_riyadh.sqlite"
+          con=sqlite3.connect(db)
+          report={
+            "active_places":con.execute("SELECT COUNT(*) FROM places WHERE is_active=1").fetchone()[0],
+            "active_restaurants":con.execute("SELECT COUNT(*) FROM places WHERE is_active=1 AND category='restaurant'").fetchone()[0],
+            "restaurant_hotspots_v3":con.execute("SELECT COUNT(*) FROM food_density_clusters_v3 WHERE category='restaurant'").fetchone()[0]
+          }
+          json.dump(report,open("data/output/baseline_counts.json","w"),indent=2)
+          print(report)
+          con.close()
+          PY
+      - name: Apply bilingual restaurant priority directory
+        run: |
+          python database/migrate_authoritative_riyadh_db.py \
+            data/output/hamed_smart_delivery_riyadh.sqlite \
+            database/riyadh_brand_index.csv \
+            data/output/priority_migration.report.json
+      - name: Reconcile conflicting source-backed brand links
+        run: |
+          python database/reconcile_brand_place_links.py \
+            data/output/hamed_smart_delivery_riyadh.sqlite \
+            data/output/brand_link_reconciliation.report.json
+      - name: Test database integrity, tiers and branch provenance
+        run: python database/test_brand_priority.py data/output/hamed_smart_delivery_riyadh.sqlite
+      - name: Verify original POI and hotspot counts were preserved
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          db="data/output/hamed_smart_delivery_riyadh.sqlite"
+          baseline=json.load(open("data/output/baseline_counts.json"))
+          con=sqlite3.connect(db)
+          actual={
+            "active_places":con.execute("SELECT COUNT(*) FROM places WHERE is_active=1").fetchone()[0],
+            "active_restaurants":con.execute("SELECT COUNT(*) FROM places WHERE is_active=1 AND category='restaurant'").fetchone()[0],
+            "restaurant_hotspots_v3":con.execute("SELECT COUNT(*) FROM food_density_clusters_v3 WHERE category='restaurant'").fetchone()[0]
+          }
+          assert actual==baseline,(baseline,actual)
+          assert con.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+          print({"baseline_preserved":True,**actual})
+          con.close()
+          PY
+      - name: Upload migrated authoritative database artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamed-smart-delivery-riyadh-database
+          path: |
+            data/output/hamed_smart_delivery_riyadh.sqlite
+            data/output/priority_migration.report.json
+            data/output/brand_link_reconciliation.report.json
+            data/output/baseline_counts.json
+          retention-days: 30
