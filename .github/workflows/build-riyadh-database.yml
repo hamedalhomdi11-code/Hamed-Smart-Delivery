@@ -126,6 +126,11 @@ jobs:
           con.close()
           print(json.dumps(report, ensure_ascii=False))
           PY
+      - name: Reconcile conflicting source-backed brand links
+        run: |
+          python database/reconcile_brand_place_links.py \
+            data/output/hamed_smart_delivery_riyadh.sqlite \
+            data/output/brand_link_reconciliation.report.json
       - name: Derive restaurant density clusters and centroid coordinates
         run: |
           python database/derive_riyadh_restaurant_clusters.py \
@@ -189,6 +194,7 @@ jobs:
           python database/audit_riyadh_cross_source.py \
             data/output/hamed_smart_delivery_riyadh.sqlite \
             data/output/cross_source_duplicate_audit.json
+            data/output/brand_link_reconciliation.report.json
           python - <<'PY'
           import json
           from pathlib import Path

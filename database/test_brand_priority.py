@@ -29,9 +29,11 @@ assert bad == 0, f"invalid branch links: {bad}"
 # Enforce uniqueness and valid tier range.
 assert con.execute("""
  SELECT COUNT(*) FROM (
-   SELECT place_id, COUNT(*) n FROM brand_place_links GROUP BY place_id HAVING n > 1
+   SELECT place_id, COUNT(DISTINCT brand_id) n FROM brand_place_links GROUP BY place_id HAVING n > 1
  )
 """).fetchone()[0] == 0
+assert con.execute("SELECT COUNT(*) FROM brand_place_links").fetchone()[0] > 0
+assert con.execute("SELECT COUNT(DISTINCT brand_id) FROM brand_place_links").fetchone()[0] >= 5
 assert con.execute("SELECT COUNT(*) FROM brands WHERE priority_tier NOT BETWEEN 1 AND 3").fetchone()[0] == 0
 print({
  "sqlite_integrity": "ok",
