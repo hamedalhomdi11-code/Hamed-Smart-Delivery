@@ -45,7 +45,8 @@ jobs:
       - name: Record Overture fallback when catalog is rate-limited
         if: ${{ hashFiles('data/output/overture_sync.report.json') == '' }}
         run: |
-          printf '%s\\n' '{"status":"unavailable","source":"Overture Maps STAC catalog","reason":"Source catalog was unavailable or rate-limited; retaining the licensed Bayanat base and continuing with other available sources."}' > data/output/overture_sync.report.json
+            printf '%s\\n' '{"status":"unavailable","source":"Overture Maps STAC catalog","reason":"Source catalog was unavailable or rate-limited; retaining the licensed Bayanat base and continuing with other available sources."}' > data/output/overture_sync.report.json
+          fi
       - name: Import additional Wikidata points of interest
         continue-on-error: true
         run: |
