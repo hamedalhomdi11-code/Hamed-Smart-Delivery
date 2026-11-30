@@ -32,6 +32,7 @@ jobs:
       - name: Build base SQLite database
         run: python database/build_riyadh_atlas.py data/source/places-SA.parquet data/output/hamed_smart_delivery_riyadh.sqlite
       - name: Download latest official Overture Places for Riyadh
+        if: false
         continue-on-error: true
         run: |
           timeout 120s overturemaps download \
