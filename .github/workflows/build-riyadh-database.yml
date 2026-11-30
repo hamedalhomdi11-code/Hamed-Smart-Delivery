@@ -43,9 +43,10 @@ jobs:
             data/output/hamed_smart_delivery_riyadh.sqlite \
             data/source/overture-riyadh-places.parquet | tee data/output/overture_sync.report.json
       - name: Record Overture fallback when catalog is rate-limited
-        if: ${{ hashFiles('data/output/overture_sync.report.json') == '' }}
+        if: always()
         run: |
-            printf '%s\\n' '{"status":"unavailable","source":"Overture Maps STAC catalog","reason":"Source catalog was unavailable or rate-limited; retaining the licensed Bayanat base and continuing with other available sources."}' > data/output/overture_sync.report.json
+          if [ ! -s data/output/overture_sync.report.json ]; then
+            printf '%s\n' '{"status":"unavailable","source":"Overture Maps STAC catalog","reason":"Source catalog was unavailable or rate-limited; retaining the licensed Bayanat base and continuing with other available sources."}' > data/output/overture_sync.report.json
           fi
       - name: Import additional Wikidata points of interest
         continue-on-error: true
